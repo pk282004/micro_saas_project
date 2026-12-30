@@ -5,6 +5,7 @@ An end-to-end AI/ML Micro-SaaS application that detects fraudulent or overcharge
 ---
 
 ## 🚀 Live Demo & Repository
+* **streamlit:**:https://microsaasproject-b3sutgteqquzavwjosgvnd.streamlit.app/
 * **GitHub Repository:** [pk282004/micro_saas_project](https://github.com)
 * **Live FastAPI Backend (Render):**[https://micro-saas-project.onrender.com/docs#/default/audit_bill_audit_bill_post]
 ---
@@ -14,25 +15,23 @@ An end-to-end AI/ML Micro-SaaS application that detects fraudulent or overcharge
 ```mermaid
 flowchart TD
     subgraph Offline["1. Offline Data & ML Training Pipeline"]
-        A[(Relational Parquet Tables<br/>300k Invoices, Suppliers, Features)] --> B[src/data_setup.py<br/>Join & Clean Schema]
-        B --> C[(SQLite: data/expenses.db)]
-        C --> D[src/train.py<br/>Scikit-learn Pipeline + XGBoost]
-        D --> E([models/model.joblib<br/>0.9531 F1 | 0.9630 ROC-AUC])
+        A[("Relational Parquet Tables<br/>300k Invoices, Suppliers, Features")] --> B["src/data_setup.py<br/>Join & Clean Schema"]
+        B --> C[("SQLite: data/expenses.db")]
+        C --> D["src/train.py<br/>Scikit-learn Pipeline + XGBoost"]
+        D --> E(["models/model.joblib<br/>0.9531 F1 - 0.9630 ROC-AUC"])
     end
 
     subgraph Live["2. Live Dockerized Inference & RAG Service"]
-        F[User via Streamlit: ui.py] -->|POST /audit-bill| G[FastAPI: src/api.py]
+        F["User via Streamlit: ui.py"] -->|POST /audit-bill| G["FastAPI: src/api.py"]
         E -.->|Load Model| G
-        G --> H{Is Fraud / Overcharge?}
-        H -->|No| I[Approve Invoice for Payment]
-        H -->|Yes| J[LangGraph Node 1:<br/>TF-IDF Policy Retriever]
-        K[(policies/saas_rules.txt<br/>Compliance Clauses)] -.-> J
-        J --> L[LangGraph Node 2:<br/>Draft Dispute Notice via Groq]
-        L --> M[Display Risk Score, Policy & Email]
+        G --> H{"Is Fraud / Overcharge?"}
+        H -->|No| I["Approve Invoice for Payment"]
+        H -->|Yes| J["LangGraph Node 1:<br/>TF-IDF Policy Retriever"]
+        K[("policies/saas_rules.txt<br/>Compliance Clauses")] -.-> J
+        J --> L["LangGraph Node 2:<br/>Draft Dispute Notice via Groq"]
+        L --> M["Display Risk Score, Policy & Email"]
     end
 ```
-
----
 
 ## 📊 Model Performance (60,000 Holdout Test Invoices)
 Trained on **300,000 merged procurement records** across 16 behavioral, financial, and supplier risk features using a leak-free Scikit-learn `ColumnTransformer` (`SimpleImputer` + `StandardScaler` + `OneHotEncoder`) and class-balanced `XGBClassifier` (`scale_pos_weight`):
