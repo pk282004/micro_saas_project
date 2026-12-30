@@ -9,11 +9,14 @@ st.caption("ML Watchdog (XGBoost — 0.953 F1) + Compliance RAG Agent (LangGraph
 # Sidebar: Backend API URL (switch easily between localhost and your live Render URL)
 with st.sidebar:
     st.header("⚙️ Connection Settings")
-    api_url = st.text_input(
-        "FastAPI Endpoint URL",
-        value="https://onrender.com",
-        help="Your live Render FastAPI endpoint.",
+    base_url = st.text_input(
+        "Render Base URL",
+        value="https://micro-saas-project.onrender.com/",
+        help="Your live Render service URL.",
     )
+    api_url = f"{base_url.rstrip('/')}/audit-bill"
+
+
 
 
     st.info(
