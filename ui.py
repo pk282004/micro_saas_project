@@ -11,9 +11,10 @@ with st.sidebar:
     st.header("⚙️ Connection Settings")
     api_url = st.text_input(
         "FastAPI Endpoint URL",
-        value="https://micro-saas-project.onrender.com",
+        value="https://onrender.com",
         help="Your live Render FastAPI endpoint.",
     )
+
 
     st.info(
         "**Model Metrics (60k Holdout Test):**\n"
