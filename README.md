@@ -1,14 +1,15 @@
 # 🧾 Procurement Invoice Fraud & Leak Detector
 
-An end-to-end AI/ML Micro-SaaS application that detects fraudulent or overcharged procurement invoices using **XGBoost** and automatically drafts compliance-backed vendor dispute & payment-hold notices using a **LangGraph + Groq RAG agent**.
+An end-to-end AI/ML Micro-SaaS application that detects fraudulent or overcharged procurement invoices using **XGBoost** and automatically drafts compliance-backed vendor dispute and payment-hold notices using a **LangGraph + Groq RAG agent**.
 
 ---
 
 ## 🚀 Live Demo & Repository
-* **Live Streamlit App:** [Launch Interactive Dashboard](https://microsaasproject-b3sutgteqquzavwjosgvnd.streamlit.app/)
-* **Live FastAPI Backend (Swagger UI):** [Explore `/audit-bill` API on Render](https://micro-saas-project.onrender.com/docs)
-* **GitHub Repository:** [pk282004/micro_saas_project](https://github.com/pk282004/micro_saas_project)
+* **Live Streamlit App:** [Launch Interactive Dashboard](https://streamlit.app)
+* **Live FastAPI Backend (Swagger UI):** [Explore `/audit-bill` API on Render](https://onrender.com)
+* **GitHub Repository:** [pk282004/micro_saas_project](https://github.com)
 
+---
 
 ## 🏗️ System Architecture
 
@@ -33,6 +34,8 @@ flowchart TD
     end
 ```
 
+---
+
 ## 📊 Model Performance (60,000 Holdout Test Invoices)
 Trained on **300,000 merged procurement records** across 16 behavioral, financial, and supplier risk features using a leak-free Scikit-learn `ColumnTransformer` (`SimpleImputer` + `StandardScaler` + `OneHotEncoder`) and class-balanced `XGBClassifier` (`scale_pos_weight`):
 
@@ -50,14 +53,14 @@ Trained on **300,000 merged procurement records** across 16 behavioral, financia
 * **Machine Learning:** Scikit-learn (`Pipeline`, `ColumnTransformer`, `SimpleImputer`), XGBoost (`XGBClassifier`), Joblib
 * **GenAI, RAG & Agent Orchestration:** LangGraph, Groq (`openai/gpt-oss-20b`), Scikit-learn TF-IDF Cosine Retriever (`<150 MB` RAM footprint)
 * **Backend & Frontend:** FastAPI, Pydantic, Uvicorn, Streamlit
-* **DevOps & Cloud Hosting:** Docker, GitHub, Render
+* **DevOps & Cloud Hosting:** Docker, GitHub, Render, Streamlit Community Cloud
 
 ---
 
 ## 📂 Project Structure
 
 ```text
-bill-leak-detector/
+micro_saas_project/
 ├── data/
 │   └── expenses.db          # Merged SQLite billing table (ignored in Git)
 ├── models/
@@ -114,3 +117,4 @@ docker build -t bill-leak-detector .
 docker run -p 8000:8000 --env-file .env bill-leak-detector
 ```
 Open `http://localhost:8000/docs` to test the `/audit-bill` endpoint via Swagger UI.
+
