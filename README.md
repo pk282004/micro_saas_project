@@ -6,8 +6,7 @@ An end-to-end AI/ML Micro-SaaS application that detects fraudulent or overcharge
 
 ## 🚀 Live Demo & Repository
 * **GitHub Repository:** [pk282004/micro_saas_project](https://github.com)
-* **Live FastAPI Backend (Render):** Add `/docs` to your live Render service URL (`micro-saas-project` on Render) to test `/audit-bill` interactively via Swagger UI.
-
+* **Live FastAPI Backend (Render):**[https://micro-saas-project.onrender.com/docs#/default/audit_bill_audit_bill_post]
 ---
 
 ## 🏗️ System Architecture
