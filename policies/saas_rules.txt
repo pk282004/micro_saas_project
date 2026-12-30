@@ -1,0 +1,9 @@
+AWS Billing Policy: Unexpected usage spikes above 20% qualify for a one-time Billing Anomaly Credit if reported within 14 days of invoice date. Contact aws-billing-support@example.com with the account ID.
+
+Slack Subscription Policy: Unused seats inactive for more than 30 days are eligible for Fair Billing prorated credits back to the workspace balance. Submit a ticket via Workspace Settings > Billing.
+
+HubSpot Renewal Policy: Tier upgrades and overage charges require 15 days written notice before renewal. Unauthorized seat additions can be downgraded with a full refund within 7 business days.
+
+Figma Seat Policy: Editors who have not logged in for 30+ days can be converted to free Viewer seats, and any charges billed in the current cycle are refundable upon billing review.
+
+Zoom Billing Policy: Overage fees or unexpected rate hikes exceeding 15% can be disputed within 10 business days for a 100% refund of the difference.

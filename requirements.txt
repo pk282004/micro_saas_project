@@ -1,0 +1,17 @@
+﻿fastapi
+uvicorn
+pandas
+numpy
+scikit-learn
+xgboost
+joblib
+mlflow
+langgraph
+langchain-groq
+langchain-huggingface
+langchain-chroma
+langchain-community
+sentence-transformers
+python-dotenv
+streamlit
+requests
