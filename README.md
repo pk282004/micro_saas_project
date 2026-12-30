@@ -5,10 +5,10 @@ An end-to-end AI/ML Micro-SaaS application that detects fraudulent or overcharge
 ---
 
 ## 🚀 Live Demo & Repository
-* **streamlit:**:https://microsaasproject-b3sutgteqquzavwjosgvnd.streamlit.app/
-* **GitHub Repository:** [https://github.com/pk282004/micro_saas_project/]
-* **Live FastAPI Backend (Render):**[https://micro-saas-project.onrender.com/docs#/default/audit_bill_audit_bill_post]
----
+* **Live Streamlit App:** [Launch Interactive Dashboard](https://microsaasproject-b3sutgteqquzavwjosgvnd.streamlit.app/)
+* **Live FastAPI Backend (Swagger UI):** [Explore `/audit-bill` API on Render](https://micro-saas-project.onrender.com/docs)
+* **GitHub Repository:** [pk282004/micro_saas_project](https://github.com/pk282004/micro_saas_project)
+
 
 ## 🏗️ System Architecture
 
