@@ -11,9 +11,10 @@ with st.sidebar:
     st.header("⚙️ Connection Settings")
     api_url = st.text_input(
         "FastAPI Endpoint URL",
-        value="http://localhost:8000/audit-bill",
-        help="Use http://localhost:8000/audit-bill locally or your Render URL in production.",
+        value="https://micro-saas-project.onrender.com",
+        help="Your live Render FastAPI endpoint.",
     )
+
     st.info(
         "**Model Metrics (60k Holdout Test):**\n"
         "- **F1-Score:** `0.9531`\n"
