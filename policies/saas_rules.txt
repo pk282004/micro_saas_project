@@ -1,9 +1,9 @@
-AWS Billing Policy: Unexpected usage spikes above 20% qualify for a one-time Billing Anomaly Credit if reported within 14 days of invoice date. Contact aws-billing-support@example.com with the account ID.
+Duplicate Invoice Policy: Any invoice flagged as a duplicate submission (duplicate_invoice_flag = 1) is strictly rejected under Procurement Policy Section 4.1. Supplier must issue a full credit memo within 5 business days and halt duplicate billing immediately.
 
-Slack Subscription Policy: Unused seats inactive for more than 30 days are eligible for Fair Billing prorated credits back to the workspace balance. Submit a ticket via Workspace Settings > Billing.
+Split Invoice Evasion Policy: Invoices intentionally split below approval thresholds (split_invoice_flag = 1) violate Purchase Order Compliance Rule 2.3. Payment is placed on immediate hold pending consolidated purchase order verification and compliance review.
 
-HubSpot Renewal Policy: Tier upgrades and overage charges require 15 days written notice before renewal. Unauthorized seat additions can be downgraded with a full refund within 7 business days.
+Price Variance & Z-Score Policy: Invoices exceeding the supplier's 90-day historical average by more than 2 standard deviations (invoice_amount_zscore > 2.0) require itemized rate-card justification under Contract Clause 5.2 before payment release.
 
-Figma Seat Policy: Editors who have not logged in for 30+ days can be converted to free Viewer seats, and any charges billed in the current cycle are refundable upon billing review.
+High-Risk & Blacklisted Supplier Policy: Invoices originating from blacklisted suppliers (blacklisted_flag = 1) or suppliers with risk scores above 0.75 are automatically frozen under Vendor Governance Rule 7.4 and escalated to Internal Audit.
 
-Zoom Billing Policy: Overage fees or unexpected rate hikes exceeding 15% can be disputed within 10 business days for a 100% refund of the difference.
+Off-Hours & Rush Submission Policy: Invoices submitted during late-night hours (late_night_submission_flag = 1) with accelerated payment terms require secondary department manager sign-off under Treasury Control Rule 3.8.

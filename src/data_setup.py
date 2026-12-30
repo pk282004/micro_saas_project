@@ -1,53 +1,31 @@
 import sqlite3
-import numpy as np
 import pandas as pd
 
-def create_database(db_path: str = "data/expenses.db") -> None:
-    np.random.seed(42)
-    n_rows = 200
+base = r"data\Procument Invoice Fraud Dataset v1"
 
-    vendors = ["AWS", "Slack", "HubSpot", "Figma", "Zoom"]
-    base_prices = {"AWS": 120.0, "Slack": 80.0, "HubSpot": 250.0, "Figma": 60.0, "Zoom": 50.0}
+# 1. Load the 4 relational Parquet tables
+invoices = pd.read_parquet(f"{base}\\invoices.parquet")
+features = pd.read_parquet(f"{base}\\behavioural_features.parquet")
+labels = pd.read_parquet(f"{base}\\labels.parquet")
+suppliers = pd.read_parquet(f"{base}\\suppliers.parquet")
 
-    records = []
-    for i in range(1, n_rows + 1):
-        vendor = np.random.choice(vendors)
-        expected_amount = base_prices[vendor]
-        active_seats = int(np.random.randint(5, 25))
-        days_since_last_login = int(np.random.randint(0, 60))
+# 2. Merge invoice-level tables on invoice_id
+df = invoices.merge(features, on="invoice_id", how="inner")
+df = df.merge(labels[["invoice_id", "is_fraud"]], on="invoice_id", how="inner")
 
-        # Simulate ~25% overcharges / silent bill leaks
-        is_overcharge = int(np.random.choice([0, 1], p=[0.75, 0.25]))
+# 3. Merge supplier profile features on supplier_id
+df = df.merge(suppliers, on="supplier_id", how="left")
 
-        if is_overcharge == 1:
-            # Either a sudden 25%-80% price jump OR paying for zombie seats (>30 days inactive)
-            hike_factor = np.random.uniform(1.25, 1.80)
-            billed_amount = round(expected_amount * hike_factor, 2)
-            if np.random.rand() > 0.5:
-                days_since_last_login = int(np.random.randint(31, 90))
-        else:
-            # Normal minor fluctuation (+/- 3%)
-            billed_amount = round(expected_amount * np.random.uniform(0.97, 1.03), 2)
+# 4. Rename target to match our pipeline & drop IDs/dates/image paths
+df = df.rename(columns={"is_fraud": "is_overcharge"})
+drop_cols = ["invoice_id", "supplier_id", "department_id", "invoice_date", "image_path"]
+df_clean = df.drop(columns=drop_cols, errors="ignore")
 
-        records.append((i, vendor, expected_amount, billed_amount, active_seats, days_since_last_login, is_overcharge))
+# 5. Save the 300,000-row merged dataset into SQLite
+conn = sqlite3.connect("data/expenses.db")
+df_clean.to_sql("bills", conn, if_exists="replace", index=False)
+conn.close()
 
-    df = pd.DataFrame(
-        records,
-        columns=[
-            "bill_id",
-            "vendor",
-            "expected_amount",
-            "billed_amount",
-            "active_seats",
-            "days_since_last_login",
-            "is_overcharge",
-        ],
-    )
-
-    conn = sqlite3.connect(db_path)
-    df.to_sql("bills", conn, if_exists="replace", index=False)
-    conn.close()
-    print(f"Saved {len(df)} rows to {db_path} (table: 'bills').")
-
-if __name__ == "__main__":
-    create_database()
+print(f"Saved {len(df_clean)} rows and {len(df_clean.columns)} columns into data/expenses.db!")
+print("Features:", [c for c in df_clean.columns if c != "is_overcharge"])
+print("\nTarget distribution:\n", df_clean["is_overcharge"].value_counts(normalize=True))

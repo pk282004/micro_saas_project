@@ -1,65 +1,60 @@
-import os
 from typing import TypedDict
 from dotenv import load_dotenv
-from langchain_chroma import Chroma
-from langchain_community.document_loaders import TextLoader
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_groq import ChatGroq
-from langchain_huggingface import HuggingFaceEmbeddings
-from langchain_text_splitters import CharacterTextSplitter
 from langgraph.graph import END, START, StateGraph
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
 
 load_dotenv()
 
+with open("policies/saas_rules.txt", "r", encoding="utf-8") as f:
+    POLICY_CHUNKS = [p.strip() for p in f.read().split("\n\n") if p.strip()]
 
+vectorizer = TfidfVectorizer()
+policy_vectors = vectorizer.fit_transform(POLICY_CHUNKS)
 
-embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
+def retrieve_best_policy(query: str) -> str:
+    query_vec = vectorizer.transform([query])
+    scores = cosine_similarity(query_vec, policy_vectors).flatten()
+    best_idx = scores.argmax()
+    return POLICY_CHUNKS[best_idx] if scores[best_idx] > 0 else "No specific compliance rule matched."
 
-def get_retriever():
-    persist_dir = "data/chroma_db"
-    if not os.path.exists(persist_dir):
-        loader = TextLoader("policies/saas_rules.txt", encoding="utf-8")
-        docs = loader.load()
-        splitter = CharacterTextSplitter(separator="\n\n", chunk_size=300, chunk_overlap=0)
-        chunks = splitter.split_documents(docs)
-        vectorstore = Chroma.from_documents(
-            documents=chunks,
-            embedding=embeddings,
-            persist_directory=persist_dir,
-        )
-    else:
-        vectorstore = Chroma(
-            persist_directory=persist_dir,
-            embedding_function=embeddings,
-        )
-    return vectorstore.as_retriever(search_kwargs={"k": 1})
-
-retriever = get_retriever()
 llm = ChatGroq(model="openai/gpt-oss-20b", temperature=0.2)
 
 class AuditState(TypedDict):
-    vendor: str
-    expected_amount: float
-    billed_amount: float
-    days_inactive: int
+    invoice_amount: float
+    supplier_avg_amount_90d: float
+    invoice_amount_zscore: float
+    duplicate_invoice_flag: int
+    split_invoice_flag: int
+    blacklisted_flag: int
+    supplier_risk_score: float
     retrieved_policy: str
     dispute_email: str
 
 def retrieve_policy_node(state: AuditState) -> dict:
-    query = f"{state['vendor']} billing overcharge refund inactive seats policy"
-    docs = retriever.invoke(query)
-    policy_text = docs[0].page_content if docs else "No specific vendor policy found."
-    return {"retrieved_policy": policy_text}
+    triggers = []
+    if state["duplicate_invoice_flag"] == 1:
+        triggers.append("duplicate invoice submission")
+    if state["split_invoice_flag"] == 1:
+        triggers.append("split invoice threshold evasion")
+    if state["blacklisted_flag"] == 1 or state["supplier_risk_score"] > 0.75:
+        triggers.append("blacklisted high risk supplier")
+    if state["invoice_amount_zscore"] > 2.0:
+        triggers.append("price variance zscore spike")
+    query = " ".join(triggers) if triggers else "invoice price variance compliance policy"
+    return {"retrieved_policy": retrieve_best_policy(query)}
 
 def draft_email_node(state: AuditState) -> dict:
     prompt = ChatPromptTemplate.from_template(
-        """You are a sharp finance operations assistant. Draft a short, polite, firm refund/credit request email.
+        """You are a sharp procurement finance auditor. Draft a short, firm vendor payment-hold and dispute notice.
 
-Vendor: {vendor}
-Expected Bill: ${expected_amount}
-Actual Billed Amount: ${billed_amount}
-Days Since Last Active Login: {days_inactive}
-Applicable Vendor Policy: {retrieved_policy}
+Billed Invoice Amount: ${invoice_amount}
+Supplier 90-Day Average: ${supplier_avg_amount_90d}
+Amount Z-Score: {invoice_amount_zscore}
+Duplicate Flag: {duplicate_invoice_flag} | Split Flag: {split_invoice_flag} | Blacklisted Flag: {blacklisted_flag}
+Applicable Compliance Policy: {retrieved_policy}
 
 Write only the subject line and email body. Cite the exact policy rule."""
     )
@@ -70,7 +65,6 @@ Write only the subject line and email body. Cite the exact policy rule."""
 builder = StateGraph(AuditState)
 builder.add_node("retrieve_policy", retrieve_policy_node)
 builder.add_node("draft_email", draft_email_node)
-
 builder.add_edge(START, "retrieve_policy")
 builder.add_edge("retrieve_policy", "draft_email")
 builder.add_edge("draft_email", END)

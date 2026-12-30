@@ -4,3 +4,5 @@ __pycache__/
 *.pyc
 mlruns/
 data/chroma_db/
+data/expenses.db
+data/Procument Invoice Fraud Dataset v1/
